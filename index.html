@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎬 Movie Explorer</title>
+  <style>
+    body {
+  font-family: Arial, sans-serif;
+  text-align: center;
+  background: #121212;
+  color: #fff;
+  padding: 20px;
+}
+
+.search-box {
+  margin-bottom: 20px;
+}
+
+input {
+  padding: 10px;
+  width: 250px;
+  border: none;
+  border-radius: 5px;
+}
+
+button {
+  padding: 10px 15px;
+  margin: 5px;
+  border: none;
+  border-radius: 5px;
+  background: #ff9800;
+  color: #fff;
+  cursor: pointer;
+}
+
+.movie-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.movie-card {
+  background: #1e1e1e;
+  width: 180px;
+  padding: 10px;
+  border-radius: 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.movie-card:hover {
+  transform: scale(1.05);
+}
+
+.movie-card img {
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+
+.movie-details {
+  background: #2a2a2a;
+  padding: 20px;
+  margin: 20px auto;
+  max-width: 500px;
+  border-radius: 10px;
+  text-align: left;
+}
+
+  </style>
+</head>
+<body>
+  <h1>🎬 Movie Explorer</h1>
+
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="Search for movies...">
+    <button id="searchBtn">Search</button>
+  </div>
+
+  <div id="movieList" class="movie-list"></div>
+
+  <button id="loadMoreBtn" style="display:none;">Load More</button>
+
+  <div id="movieDetails" class="movie-details"></div>
+
+  <h2>⭐ Favorites</h2>
+  <div id="favoritesList" class="movie-list"></div>
+
+  <script>
+const apiKey = "YOUR_API_KEY"; // 🔑 Replace with your OMDb API key
+const searchInput = document.getElementById("searchInput");
+const searchBtn = document.getElementById("searchBtn");
+const movieList = document.getElementById("movieList");
+const movieDetails = document.getElementById("movieDetails");
+const loadMoreBtn = document.getElementById("loadMoreBtn");
+const favoritesList = document.getElementById("favoritesList");
+
+let currentPage = 1;
+let currentSearch = "";
+
+// --- Promise function to fetch movie details ---
+function fetchMovieDetails(id) {
+  return new Promise((resolve, reject) => {
+    fetch(`https://www.omdbapi.com/?i=${id}&apikey=${apiKey}`)
+      .then(response => {
+        if (!response.ok) reject("Failed to fetch movie details.");
+        return response.json();
+      })
+      .then(data => {
+        if (data.Response === "False") reject(data.Error);
+        resolve(data);
+      })
+      .catch(err => reject(err));
+  });
+}
+
+// --- Async function to search movies ---
+async function searchMovies(query, page = 1) {
+  try {
+    movieList.innerHTML = page === 1 ? "<p>Loading...</p>" : movieList.innerHTML;
+
+    const response = await fetch(
+      `https://www.omdbapi.com/?s=${query}&page=${page}&apikey=${apiKey}`
+    );
+    const data = await response.json();
+
+    if (data.Response === "False") {
+      if (page === 1) movieList.innerHTML = `<p style="color:red;">❌ ${data.Error}</p>`;
+      loadMoreBtn.style.display = "none";
+      return;
+    }
+
+    if (page === 1) movieList.innerHTML = ""; // Reset for new search
+
+    data.Search.forEach(movie => {
+      const card = document.createElement("div");
+      card.className = "movie-card";
+      card.innerHTML = `
+        <img src="${movie.Poster !== "N/A" ? movie.Poster : "https://via.placeholder.com/180x250"}" alt="${movie.Title}">
+        <h3>${movie.Title}</h3>
+        <p>(${movie.Year})</p>
+      `;
+      card.addEventListener("click", () => showMovieDetails(movie.imdbID));
+      movieList.appendChild(card);
+    });
+
+    loadMoreBtn.style.display = "block";
+  } catch (error) {
+    movieList.innerHTML = `<p style="color:red;">❌ ${error}</p>`;
+  }
+}
+
+// --- Show movie details ---
+async function showMovieDetails(id) {
+  movieDetails.innerHTML = "<p>Loading details...</p>";
+  try {
+    const data = await fetchMovieDetails(id);
+    movieDetails.innerHTML = `
+      <h2>${data.Title} (${data.Year})</h2>
+      <p><b>Rating:</b> ${data.imdbRating}</p>
+      <p><b>Genre:</b> ${data.Genre}</p>
+      <p><b>Plot:</b> ${data.Plot}</p>
+      <button onclick="addToFavorites('${data.imdbID}', '${data.Title}', '${data.Year}', '${data.Poster}')">⭐ Add to Favorites</button>
+    `;
+  } catch (error) {
+    movieDetails.innerHTML = `<p style="color:red;">❌ ${error}</p>`;
+  }
+}
+
+// --- Add to favorites & save in localStorage ---
+function addToFavorites(id, title, year, poster) {
+  let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+  if (!favorites.find(movie => movie.id === id)) {
+    favorites.push({ id, title, year, poster });
+    localStorage.setItem("favorites", JSON.stringify(favorites));
+    displayFavorites();
+  }
+}
+
+// --- Display favorites from localStorage ---
+function displayFavorites() {
+  favoritesList.innerHTML = "";
+  let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+  favorites.forEach(movie => {
+    const card = document.createElement("div");
+    card.className = "movie-card";
+    c
+
+  </script>
+</body>
+</html>
